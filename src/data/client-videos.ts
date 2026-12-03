@@ -53,6 +53,30 @@ export const CLIENT_VIDEOS: Record<string, ClientVideo> = {
       [1015, "Wrap-up"],
     ],
   },
+  // Propeller (Scott Hild), aufgenommen 3.12., ungeschnitten (Riverside Magic Episode, Simon 4.12.)
+  xg3n4oaq: {
+    client: "Propeller",
+    title: "Website review: propeller.com",
+    intro:
+      "A positioning and messaging look at your homepage: the headline, the so-what chain, proof and next steps.",
+    recordedFor: "Scott",
+    recordedOn: "2026-12-03",
+    src: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/xg3n4oaq/propeller-review-ZwTgZzw4r7E9LOXevJ0OIUKw2TTx8m.mp4",
+    poster: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/xg3n4oaq/poster-Mezgk3PITzHhsEeajpUAT02mWHBJnm.jpg",
+    // Kapitel aus dem Transkript (assets/client-videos/propeller/propeller-review.txt im Lead-Magnet-Ordner)
+    chapters: [
+      [0, "Intro"],
+      [53, "The headline"],
+      [217, "The so-what chain"],
+      [291, "What buyers say in sales calls"],
+      [353, "Why Propeller, in more depth"],
+      [454, "Leading with one service"],
+      [533, "CTAs"],
+      [569, "Logos and case studies"],
+      [634, "Service page headlines"],
+      [672, "Wrap-up"],
+    ],
+  },
 };
 
 export const getClientVideo = (id: string) => CLIENT_VIDEOS[id];
