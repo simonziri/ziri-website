@@ -18,11 +18,11 @@ import {
  *     1. Notification to ZIRI via Resend (same inbox as the audit "yes"
  *        answers on the thank-you page), else server log (dev)
  *     2. Pipedrive: organization + person + lead + note
- *     3. Meta CAPI "Lead" from the server, only for $1M+ revenue and not
- *        an agency (the qualified answers), with the page address
+ *     3. Meta CAPI "Lead" from the server, only for $1M+ revenue (the
+ *        qualified answers), with the page address
  * - Honeypot (lib/honeypot.ts) as on the other forms.
  * - The answer says whether the page shows the booking calendar
- *   (/api/audit/slots + /api/audit/book): $1M+ revenue and not an agency.
+ *   (/api/audit/slots + /api/audit/book): $1M+ revenue.
  *
  * Privacy policy (new site, /privacy) must describe this form.
  */
@@ -122,8 +122,8 @@ export async function POST(request: Request) {
     utmTerm: asTrimmed(payload.utm_term, 200),
     submittedAt: new Date().toISOString(),
   };
-  // Calendar and Meta Lead: $1M+ and not an agency (Simon 06.12.).
-  const calendar = revenue !== "Under $1M" && role.value !== "for-clients";
+  // Calendar and Meta Lead: $1M+ revenue, agencies included (Simon 06.12.).
+  const calendar = revenue !== "Under $1M";
 
   const notify = async () => {
     const text = [
@@ -137,7 +137,7 @@ export async function POST(request: Request) {
       `Booking calendar: ${
         calendar
           ? "shown. Check Cal.com for a booking; if none, follow up."
-          : "not shown (under $1M or agency). Follow up by email."
+          : "not shown (under $1M). Follow up by email."
       }`,
       ``,
       `What's bothering them:`,
