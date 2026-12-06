@@ -476,6 +476,7 @@ export type AuditRequest = {
   company: string;
   email: string;
   website: string;
+  roleLabel: string;
   revenue: string;
   pain: string | null;
   pageUrl: string | null;
@@ -525,6 +526,7 @@ export async function createPipedriveAuditLead(
     `<b>Free audit request via simonziri.com</b>`,
     `Name: ${escapeHtml(request.name)}`,
     `Website: ${escapeHtml(request.website)}`,
+    `Where they work: ${escapeHtml(request.roleLabel)}`,
     `Annual revenue: ${escapeHtml(request.revenue)}`,
     `What's bothering them: ${escapeHtml(request.pain ?? "-")}`,
     `Page: ${escapeHtml(request.pageUrl ?? "-")}`,

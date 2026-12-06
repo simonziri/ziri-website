@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { TRAINING_ROLES } from "@/data/trainings";
 import { honeypotValue, sendHoneypotNotice } from "@/lib/honeypot";
 import { sendMetaLead } from "@/lib/meta-capi";
 import { createPipedriveAuditLead } from "@/lib/training-integrations";
@@ -17,11 +18,11 @@ import {
  *     1. Notification to ZIRI via Resend (same inbox as the audit "yes"
  *        answers on the thank-you page), else server log (dev)
  *     2. Pipedrive: organization + person + lead + note
- *     3. Meta CAPI "Lead" from the server, only for $1M+ revenue (the
- *        qualified answers), with the page address
+ *     3. Meta CAPI "Lead" from the server, only for $1M+ revenue and not
+ *        an agency (the qualified answers), with the page address
  * - Honeypot (lib/honeypot.ts) as on the other forms.
  * - The answer says whether the page shows the booking calendar
- *   (/api/audit/slots + /api/audit/book): $1M+ revenue.
+ *   (/api/audit/slots + /api/audit/book): $1M+ revenue and not an agency.
  *
  * Privacy policy (new site, /privacy) must describe this form.
  */
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
   const name = asTrimmed(payload.name, 200);
   const email = asTrimmed(payload.email, 320);
   const website = asTrimmed(payload.website, 320);
+  const role = TRAINING_ROLES.find((r) => r.value === payload.role);
   const revenue = asTrimmed(payload.revenue, 40);
   const pain = asTrimmed(payload.pain, 3000);
 
@@ -83,6 +85,7 @@ export async function POST(request: Request) {
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     !website ||
     !URL_PATTERN.test(website) ||
+    !role ||
     !revenue ||
     !REVENUE.includes(revenue)
   ) {
@@ -109,6 +112,7 @@ export async function POST(request: Request) {
     company,
     email,
     website,
+    roleLabel: role.label,
     revenue,
     pain,
     pageUrl: ownPageUrl(payload.page_url),
@@ -118,7 +122,8 @@ export async function POST(request: Request) {
     utmTerm: asTrimmed(payload.utm_term, 200),
     submittedAt: new Date().toISOString(),
   };
-  const calendar = revenue !== "Under $1M";
+  // Calendar and Meta Lead: $1M+ and not an agency (Simon 06.12.).
+  const calendar = revenue !== "Under $1M" && role.value !== "for-clients";
 
   const notify = async () => {
     const text = [
@@ -127,11 +132,12 @@ export async function POST(request: Request) {
       `Name:     ${name}`,
       `Website:  ${website}`,
       `Email:    ${email}`,
+      `Works:    ${role.label}`,
       `Revenue:  ${revenue}`,
       `Booking calendar: ${
         calendar
           ? "shown. Check Cal.com for a booking; if none, follow up."
-          : "not shown (under $1M). Follow up by email."
+          : "not shown (under $1M or agency). Follow up by email."
       }`,
       ``,
       `What's bothering them:`,
