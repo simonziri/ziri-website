@@ -618,10 +618,7 @@ export async function addPipedriveInterestNote(
     {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        content: lines.join("<br>"),
-        person_id: personId,
-      }),
+      body: JSON.stringify({ content: lines.join("<br>"), person_id: personId }),
     },
   );
   const noteId = dig(note.body, "data", "id");
