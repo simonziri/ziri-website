@@ -27,6 +27,8 @@ export type MetaLead = {
   fbclid?: string | null;
   /** Für die Auswertung in Meta, z. B. Training-Slug oder "website-umzug". */
   contentName: string;
+  /** Seite, auf der das Formular abgeschickt wurde (sonst der Referer). */
+  pageUrl?: string | null;
 };
 
 export type MetaResult = { status: "ok" } | { status: "skipped" };
@@ -58,7 +60,7 @@ export async function sendMetaLead(lead: MetaLead): Promise<MetaResult> {
     request.headers.get("x-ziri-client-ip")?.trim() ||
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const userAgent = request.headers.get("user-agent");
-  const pageUrl = request.headers.get("referer");
+  const pageUrl = lead.pageUrl || request.headers.get("referer");
 
   const userData: Record<string, unknown> = {
     em: [sha256(normalize(lead.email))],

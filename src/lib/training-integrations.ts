@@ -467,6 +467,100 @@ export async function createPipedriveUmzugLead(
 }
 
 /* ------------------------------------------------------------------ */
+/* Pipedrive: free audit requests (new site, /free-audit)             */
+/* ------------------------------------------------------------------ */
+
+export type AuditRequest = {
+  firstName: string;
+  lastName: string;
+  company: string;
+  email: string;
+  website: string;
+  roleLabel: string;
+  revenue: string;
+  pain: string | null;
+  pageUrl: string | null;
+  utmSource: string | null;
+  utmCampaign: string | null;
+  utmContent: string | null;
+  utmTerm: string | null;
+  submittedAt: string;
+};
+
+/** Organization + person (find/create) + lead + note, as for the training sign-ups. */
+export async function createPipedriveAuditLead(
+  request: AuditRequest,
+): Promise<IntegrationResult> {
+  const token = process.env.PIPEDRIVE_API_TOKEN;
+  if (!token) return { status: "skipped" };
+  const headers = pipedriveHeaders(token);
+
+  const orgId = await findOrCreateOrganization(request.company, headers);
+  const { personId, personCreated } = await findOrCreatePerson(
+    request.email,
+    headers,
+    { name: `${request.firstName} ${request.lastName}`, orgId },
+  );
+
+  const label = `Free audit: ${request.company}`;
+  const lead = await callJson(
+    "pipedrive lead create",
+    `${PIPEDRIVE_API}/v1/leads`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        title: label,
+        person_id: personId,
+        organization_id: orgId,
+        [PIPEDRIVE_SOURCE_DESCRIPTION_KEY]: "Free audit page",
+      }),
+    },
+  );
+  const leadId = dig(lead.body, "data", "id");
+  if (typeof leadId !== "string") {
+    throw new Error("pipedrive lead create returned no id");
+  }
+
+  const lines = [
+    `<b>Free audit request via simonziri.com</b>`,
+    `Name: ${escapeHtml(`${request.firstName} ${request.lastName}`)}`,
+    `Company: ${escapeHtml(request.company)}`,
+    `Website: ${escapeHtml(request.website)}`,
+    `Where they work: ${escapeHtml(request.roleLabel)}`,
+    `Annual revenue: ${escapeHtml(request.revenue)}`,
+    `What's bugging them: ${escapeHtml(request.pain ?? "-")}`,
+    `Page: ${escapeHtml(request.pageUrl ?? "-")}`,
+    `utm_source: ${escapeHtml(request.utmSource ?? "-")}`,
+    `utm_campaign: ${escapeHtml(request.utmCampaign ?? "-")}`,
+    `utm_content: ${escapeHtml(request.utmContent ?? "-")}`,
+    `utm_term (ad set): ${escapeHtml(request.utmTerm ?? "-")}`,
+    `Submitted at: ${request.submittedAt}`,
+  ];
+  const note = await callJson(
+    "pipedrive note create",
+    `${PIPEDRIVE_API}/v1/notes`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ content: lines.join("<br>"), lead_id: leadId }),
+    },
+  );
+
+  return {
+    status: "ok",
+    details: {
+      personId,
+      personCreated: personCreated ? "yes" : "no",
+      orgId,
+      leadId,
+      leadHttp: lead.status,
+      noteHttp: note.status,
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Pipedrive: thank-you page input                                    */
 /* ------------------------------------------------------------------ */
 
