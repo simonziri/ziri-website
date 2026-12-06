@@ -471,12 +471,11 @@ export async function createPipedriveUmzugLead(
 /* ------------------------------------------------------------------ */
 
 export type AuditRequest = {
-  firstName: string;
-  lastName: string;
+  name: string;
+  /** The website's host, standing in for the organization's name. */
   company: string;
   email: string;
   website: string;
-  roleLabel: string;
   revenue: string;
   pain: string | null;
   pageUrl: string | null;
@@ -499,7 +498,7 @@ export async function createPipedriveAuditLead(
   const { personId, personCreated } = await findOrCreatePerson(
     request.email,
     headers,
-    { name: `${request.firstName} ${request.lastName}`, orgId },
+    { name: request.name, orgId },
   );
 
   const label = `Free audit: ${request.company}`;
@@ -524,12 +523,10 @@ export async function createPipedriveAuditLead(
 
   const lines = [
     `<b>Free audit request via simonziri.com</b>`,
-    `Name: ${escapeHtml(`${request.firstName} ${request.lastName}`)}`,
-    `Company: ${escapeHtml(request.company)}`,
+    `Name: ${escapeHtml(request.name)}`,
     `Website: ${escapeHtml(request.website)}`,
-    `Where they work: ${escapeHtml(request.roleLabel)}`,
     `Annual revenue: ${escapeHtml(request.revenue)}`,
-    `What's bugging them: ${escapeHtml(request.pain ?? "-")}`,
+    `What's bothering them: ${escapeHtml(request.pain ?? "-")}`,
     `Page: ${escapeHtml(request.pageUrl ?? "-")}`,
     `utm_source: ${escapeHtml(request.utmSource ?? "-")}`,
     `utm_campaign: ${escapeHtml(request.utmCampaign ?? "-")}`,
@@ -619,7 +616,10 @@ export async function addPipedriveInterestNote(
     {
       method: "POST",
       headers,
-      body: JSON.stringify({ content: lines.join("<br>"), person_id: personId }),
+      body: JSON.stringify({
+        content: lines.join("<br>"),
+        person_id: personId,
+      }),
     },
   );
   const noteId = dig(note.body, "data", "id");
