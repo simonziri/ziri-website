@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { TRAINING_ROLES } from "@/data/trainings";
 import { honeypotValue, sendHoneypotNotice } from "@/lib/honeypot";
 import { sendMetaLead } from "@/lib/meta-capi";
 import { createPipedriveAuditLead } from "@/lib/training-integrations";
@@ -30,6 +29,13 @@ import {
 const NOTIFY_TO = process.env.WEBINAR_EMAIL_TO ?? "media@simonziri.com";
 const NOTIFY_FROM =
   process.env.CONTACT_EMAIL_FROM ?? "ZIRI Website <onboarding@resend.dev>";
+
+/* "Which fits best?" on the form (Simon 06.12.). */
+const AUDIT_ROLES = [
+  { value: "in-house-b2b", label: "B2B products or services" },
+  { value: "for-clients", label: "Agency, freelance, consulting" },
+  { value: "other", label: "Other" },
+];
 
 const REVENUE = ["Under $1M", "$1M–$10M", "$10M–$50M", "$50M–$250M", "$250M+"];
 
@@ -75,7 +81,7 @@ export async function POST(request: Request) {
   const name = asTrimmed(payload.name, 200);
   const email = asTrimmed(payload.email, 320);
   const website = asTrimmed(payload.website, 320);
-  const role = TRAINING_ROLES.find((r) => r.value === payload.role);
+  const role = AUDIT_ROLES.find((r) => r.value === payload.role);
   const revenue = asTrimmed(payload.revenue, 40);
   const pain = asTrimmed(payload.pain, 3000);
 
