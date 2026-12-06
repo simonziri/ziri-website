@@ -77,6 +77,29 @@ export const CLIENT_VIDEOS: Record<string, ClientVideo> = {
       [672, "Wrap-up"],
     ],
   },
+  // ACP (Christopher Williams), aufgenommen 11.11., geschnitten wie das Webinar (edit/client-acp im Lead-Magnet-Ordner)
+  otgupv6n: {
+    client: "ACP",
+    title: "Website review: acp.com",
+    intro:
+      "Ideas for your homepage and quote page: the headline, leading with one product, proof and consistent numbers.",
+    recordedFor: "Chris",
+    recordedOn: "2026-11-11",
+    src: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/otgupv6n/acp-review-3QpEruFpX35ho8GsbyFIxKqJlyovRY.mp4",
+    poster: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/otgupv6n/poster-hON3cxx4Qsxl9epzpY0MxJwdEl2UiG.jpg",
+    // Kapitel aus dem Transkript (assets/client-videos/acp/acp-review.txt im Lead-Magnet-Ordner)
+    chapters: [
+      [0, "Intro"],
+      [49, "The headline"],
+      [92, "Leading with one product"],
+      [184, "Hero and design"],
+      [221, "The quote page"],
+      [293, "Reliability numbers as proof"],
+      [343, "Contract terms"],
+      [385, "Consistent numbers"],
+      [434, "Wrap-up"],
+    ],
+  },
 };
 
 export const getClientVideo = (id: string) => CLIENT_VIDEOS[id];
