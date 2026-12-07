@@ -12,6 +12,7 @@ import training from "../training/training.module.css";
 import base from "./website-umzug.module.css";
 import s from "./umzug.module.css";
 import { HONEYPOT_FIELD, HONEYPOT_INPUT_PROPS } from "@/lib/honeypot";
+import { CalEmbed } from "@/components/cal-embed";
 
 /* ------------------------------------------------------------------ */
 /* Inhalte (deutsch, du). Copy-Regeln: keine Em-Dashes, keine AI-Floskeln. */
@@ -416,6 +417,9 @@ const navItems = [
   { id: "faq", label: "FAQ" },
 ];
 
+/* /scale-up-nrw hat keinen Ablauf und kein FAQ */
+const calNavItems = navItems.filter((item) => item.id !== "steps" && item.id !== "faq");
+
 function ZiriLogo() {
   return (
     <svg width="77" height="31" viewBox="0 0 77 31" fill="none" role="img" aria-label="ZIRI">
@@ -433,7 +437,15 @@ function ZiriLogo() {
   );
 }
 
-function UmzugHeader({ items, active }: { items: typeof navItems; active: string | null }) {
+function UmzugHeader({
+  items,
+  active,
+  ctaHref,
+}: {
+  items: typeof navItems;
+  active: string | null;
+  ctaHref: string;
+}) {
   return (
     <header className={s.navHeader} data-theme="light-primary">
       {/* Bewusst kein Link zur Startseite: das restliche ZIRI-Angebot ist ein anderes */}
@@ -451,14 +463,22 @@ function UmzugHeader({ items, active }: { items: typeof navItems; active: string
           </a>
         ))}
       </nav>
-      <a className={s.navCta} href="#check">
+      <a className={s.navCta} href={ctaHref}>
         Loslegen
       </a>
     </header>
   );
 }
 
-function BottomNav({ items, active }: { items: typeof navItems; active: string | null }) {
+function BottomNav({
+  items,
+  active,
+  ctaHref,
+}: {
+  items: typeof navItems;
+  active: string | null;
+  ctaHref: string;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Beim Seiten-Scroll den aktiven Punkt in die Leiste holen; Daumen-Scroll
@@ -485,7 +505,7 @@ function BottomNav({ items, active }: { items: typeof navItems; active: string |
           </a>
         ))}
       </div>
-      <a className={s.bottomNavCta} href="#check">
+      <a className={s.bottomNavCta} href={ctaHref}>
         Loslegen
       </a>
     </nav>
@@ -493,7 +513,7 @@ function BottomNav({ items, active }: { items: typeof navItems; active: string |
 }
 
 /** Footer wie auf simonziri.com, plus CTA zurück zum Formular */
-function UmzugFooter({ items }: { items: typeof navItems }) {
+function UmzugFooter({ items, plain = false }: { items: typeof navItems; plain?: boolean }) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -524,17 +544,22 @@ function UmzugFooter({ items }: { items: typeof navItems }) {
   return (
     <footer className={footer.footer} ref={ref}>
       <div className={footer.head}>
-        <h2>
-          <span>Raus aus PHP,</span> <span>zum Festpreis?</span>
-        </h2>
+        {/* plain (/scale-up-nrw): Footer ohne Abschluss-CTA */}
+        {plain ? null : (
+          <h2>
+            <span>Raus aus PHP,</span> <span>zum Festpreis?</span>
+          </h2>
+        )}
         <nav className={footer.navigation} aria-label="Footer-Navigation">
-          <PixelHatchButton
-            className={`${s.fullCta} ${footer.footerButton} ${footer.footerButtonActive}`}
-            href="#check"
-            variant="secondary"
-          >
-            {ctaLabel}
-          </PixelHatchButton>
+          {plain ? null : (
+            <PixelHatchButton
+              className={`${s.fullCta} ${footer.footerButton} ${footer.footerButtonActive}`}
+              href="#check"
+              variant="secondary"
+            >
+              {ctaLabel}
+            </PixelHatchButton>
+          )}
           {items.slice(0, 3).map((item) => (
             <PixelHatchButton className={footer.footerButton} href={`#${item.id}`} key={item.id}>
               {item.label}
@@ -565,13 +590,20 @@ function UmzugFooter({ items }: { items: typeof navItems }) {
 /* Seite                                                               */
 /* ------------------------------------------------------------------ */
 
-export function UmzugPage() {
+/**
+ * variant "scale-up-nrw" (/scale-up-nrw, Simon 07.12.): gleiche Seite, aber
+ * Cal.com-Kalender statt Formular-Hero, ohne Ablauf, FAQ und Footer-CTA.
+ */
+export function UmzugPage({ variant = "umzug" }: { variant?: "umzug" | "scale-up-nrw" }) {
+  const isCal = variant === "scale-up-nrw";
+  const ctaHref = isCal ? "#book" : "#check";
+  const items = isCal ? calNavItems : navItems;
   const [active, setActive] = useState<string | null>(null);
 
   // Scroll-Spy für die Navigation: letzter Abschnitt, dessen Oberkante die
   // Bildschirmmitte passiert hat (Reihenfolge der navItems = DOM-Reihenfolge)
   useEffect(() => {
-    const targets = navItems
+    const targets = items
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null);
     const onScroll = () => {
@@ -585,12 +617,20 @@ export function UmzugPage() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [items]);
 
   return (
     <div className={`${training.page} ${s.labPage}`}>
-      <UmzugHeader items={navItems} active={active} />
+      <UmzugHeader items={items} active={active} ctaHref={ctaHref} />
       <main className={base.main} lang="de">
+      {isCal ? (
+        <div id="hero" className={s.sectionWrap}>
+          <section className={s.calHero} data-theme="dark-primary" id="book">
+            <h1 className={s.calTitle}>Kostenloser Website-Audit</h1>
+            <CalEmbed />
+          </section>
+        </div>
+      ) : (
       <div id="hero" className={s.sectionWrap}>
           <div className={s.heroCenter}>
             <SectionTag>PHP-Warnung von deinem Hoster?</SectionTag>
@@ -610,6 +650,7 @@ export function UmzugPage() {
             </p>
           </div>
       </div>
+      )}
       <div id="proof" className={s.sectionWrap}>
           <div className={s.proofBio}>
             <div className={s.proofBioText}>
@@ -663,6 +704,7 @@ export function UmzugPage() {
             </div>
           </Band>
       </div>
+      {isCal ? null : (
       <div id="steps" className={s.sectionWrap}>
           <section className={`${base.band} ${base.steps}`} data-theme="dark-primary">
             <div className={base.inner}>
@@ -685,6 +727,7 @@ export function UmzugPage() {
             </div>
           </section>
       </div>
+      )}
       <div id="price" className={s.sectionWrap}>
           <Band>
             <div className={s.pricingHead}>
@@ -702,7 +745,7 @@ export function UmzugPage() {
                   Für Marketing-Seiten mit Formularen, Embeds und Tracking. Mit
                   Termin-Garantie, wenn deine Seite unseren Check besteht.
                 </p>
-                <PixelHatchButton className={s.fullCta} href="#check" variant="secondary">
+                <PixelHatchButton className={s.fullCta} href={ctaHref} variant="secondary">
                   {ctaLabel}
                 </PixelHatchButton>
               </article>
@@ -714,7 +757,7 @@ export function UmzugPage() {
                   Größere Seiten, Shops, Logins oder komplexe Automationen. Du
                   bekommst nach dem Check einen Festpreis oder ein klares Nein.
                 </p>
-                <a className={s.planLink} href="#check">
+                <a className={s.planLink} href={ctaHref}>
                   Angebot anfragen →
                 </a>
               </article>
@@ -758,7 +801,7 @@ export function UmzugPage() {
               dazugehört, sagen wir dir nach dem Check.
             </p>
             <div>
-              <PixelHatchButton className={s.fullCta} href="#check">{ctaLabel}</PixelHatchButton>
+              <PixelHatchButton className={s.fullCta} href={ctaHref}>{ctaLabel}</PixelHatchButton>
             </div>
           </Band>
       </div>
@@ -800,6 +843,7 @@ export function UmzugPage() {
             </div>
           </Band>
       </div>
+      {isCal ? null : (
       <div id="faq" className={s.sectionWrap}>
           <section className={`${base.band} ${base.faq}`} data-theme="dark-primary">
             <div className={`${base.inner} ${base.faqLayout}`}>
@@ -811,9 +855,10 @@ export function UmzugPage() {
             </div>
           </section>
       </div>
+      )}
       </main>
-      <UmzugFooter items={navItems} />
-      <BottomNav items={navItems} active={active} />
+      <UmzugFooter items={items} plain={isCal} />
+      <BottomNav items={items} active={active} ctaHref={ctaHref} />
     </div>
   );
 }
