@@ -1683,32 +1683,3 @@
     vertical-align: -3px;
   }
 }
-
-/* /scale-up-nrw: Cal.com-Kalender statt Formular-Hero (dunkle Insel) */
-.calHero {
-  display: flex;
-  padding: var(--space-xlarge) var(--space-small) var(--space-large);
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-small);
-  background: var(--surface-base);
-  color: var(--text-primary);
-  text-align: center;
-}
-
-.calTitle {
-  font-size: var(--font-size-h2);
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  text-wrap: pretty;
-}
-
-.calEmbed {
-  /* Muss zum color-scheme der Cal.com-Seite passen, sonst malt der
-     Browser das iframe auf deckendem Weiß (CSS Color Adjust, iframes) */
-  color-scheme: light;
-  width: 100%;
-  max-width: 72rem;
-  min-height: 36rem;
-  overflow: auto;
-}

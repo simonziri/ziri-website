@@ -296,43 +296,6 @@ export default function PrivacyPage() {
             involved.
           </p>
 
-          <h2 id="scale-up-nrw">4b. Booking calendar on simonziri.com/scale-up-nrw (Cal.com)</h2>
-          {/* TODO(Simon): rechtlich prüfen. Embed lädt ohne Einwilligung (Art. 6(1)(f)). */}
-          <p>
-            On simonziri.com/scale-up-nrw you can book a free website audit
-            call in a calendar provided by Cal.com (Cal.com, Inc., USA). Unlike
-            our other booking calendars, this page loads the calendar directly
-            from Cal.com&rsquo;s servers when you open it. Your browser
-            therefore connects to Cal.com, which receives your IP address,
-            browser details and the page address, including any campaign
-            parameters (utm_source, utm_medium, utm_campaign, utm_content,
-            utm_term, fbclid) that we pass on so we can see which campaign a
-            booking came from. Cal.com may store technically necessary data in
-            your browser to run the calendar.
-          </p>
-          <p>
-            When you book, the name, e-mail address, chosen time, time zone and
-            any notes you enter go to Cal.com, which stores the booking and
-            sends the calendar invitation with a Google Meet link (Google
-            Ireland Ltd.). Data transfers to the USA rely on the EU-U.S. Data
-            Privacy Framework or the EU standard contractual clauses. We keep
-            the booking for as long as the conversation and any resulting
-            project require, at most until the statutory retention periods
-            expire.
-          </p>
-          <p>
-            If you allowed &ldquo;Statistics&rdquo; or &ldquo;Marketing&rdquo;
-            in our privacy banner, we also note in Google Analytics and the Meta
-            Pixel that a booking was made (see sections 7 and 7b), without your
-            name or e-mail address.
-          </p>
-          <p>
-            Legal basis: our legitimate interest in offering an easy way to book
-            a call, Art. 6(1)(f) GDPR, for showing the calendar; steps at your
-            request before a possible contract, Art. 6(1)(b) GDPR, for the
-            booking. Booking is voluntary.
-          </p>
-
           <h2>5. E-mail delivery (Resend)</h2>
           <p>
             Submissions from the contact form, the training sign-up form and

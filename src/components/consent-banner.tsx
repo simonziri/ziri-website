@@ -45,8 +45,8 @@ function applyChoices(choices: ConsentChoices) {
   });
 }
 
-/* Deutsche Texte für deutschsprachige Landingpages */
-const GERMAN_PATHS = ["/website-umzug", "/scale-up-nrw"];
+/* Deutsche Texte für deutschsprachige Landingpages (aktuell /website-umzug) */
+const GERMAN_PATHS = ["/website-umzug"];
 
 const TEXT = {
   en: {
@@ -156,18 +156,11 @@ export function ConsentBanner() {
       trackEvent("generate_lead", { form_name: "website_umzug" });
       trackEvent("qualified_lead", { form_name: "website_umzug" });
     };
-    // Gebuchter Gratis-Audit auf /scale-up-nrw (Cal.com-Embed): direkte Anfrage
-    const onScaleUpBooked = () => {
-      trackEvent("generate_lead", { form_name: "scale_up_nrw_booking" });
-      trackEvent("qualified_lead", { form_name: "scale_up_nrw_booking" });
-    };
     window.addEventListener("ziri:contact:submitted", onContact);
-    window.addEventListener("ziri:scale-up-nrw:booked", onScaleUpBooked);
     window.addEventListener("ziri:training:submitted", onTraining);
     window.addEventListener("ziri:website-umzug:submitted", onWebsiteUmzug);
     return () => {
       window.removeEventListener("ziri:contact:submitted", onContact);
-      window.removeEventListener("ziri:scale-up-nrw:booked", onScaleUpBooked);
       window.removeEventListener("ziri:training:submitted", onTraining);
       window.removeEventListener("ziri:website-umzug:submitted", onWebsiteUmzug);
     };
