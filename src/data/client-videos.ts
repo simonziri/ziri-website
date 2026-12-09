@@ -100,6 +100,25 @@ export const CLIENT_VIDEOS: Record<string, ClientVideo> = {
       [434, "Wrap-up"],
     ],
   },
+  // Flagstar (James Roy), aufgenommen 9.12., geschnitten wie das Webinar (edit/flagstar-audit im Lead-Magnet-Ordner).
+  // Läuft eingebettet auf simonziri.com/audit/flagstar-r8qt (neue Seite), meldet an /api/watch mit Slug v-ebl0w05h.
+  ebl0w05h: {
+    client: "Flagstar",
+    title: "Website audit: flagstar.com",
+    intro:
+      "What AI tells people who compare checking accounts, the offer, and how we think through CRO on Ready Checking.",
+    recordedFor: "James",
+    recordedOn: "2026-12-09",
+    src: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/ebl0w05h/flagstar-walkthrough-FmEh2ipikKW5bX2sDoHK7ubPh2kJw8.mp4",
+    poster: "https://9xflaiothtexmvn1.public.blob.vercel-storage.com/client-videos/ebl0w05h/poster-sJNjupBPuYx91alQ4lUxoNFnNAf8Fy.jpg",
+    chapters: [
+      [0, "Intro"],
+      [127, "What AI tells people who compare"],
+      [289, "The offer"],
+      [440, "How we think through CRO"],
+      [824, "Wrap-up"],
+    ],
+  },
 };
 
 export const getClientVideo = (id: string) => CLIENT_VIDEOS[id];
